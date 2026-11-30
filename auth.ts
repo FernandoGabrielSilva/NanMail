@@ -48,5 +48,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       return session;
     },
+    authorized({ auth, request: { nextUrl } }) {
+      const isLoggedIn = !!auth?.user;
+      const isPublic =
+        nextUrl.pathname.startsWith("/login") ||
+        nextUrl.pathname.startsWith("/api") ||
+        nextUrl.pathname === "/";
+      if (isPublic) return true;
+      return isLoggedIn;
+    },
   },
 });
