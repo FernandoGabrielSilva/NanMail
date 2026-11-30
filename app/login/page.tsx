@@ -67,6 +67,12 @@ export default function LoginPage() {
               {loading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
+          <p className="text-sm text-center text-muted-foreground mt-4">
+            Don&apos;t have an account?{" "}
+            <a href="/register" className="text-primary underline">
+              Create one
+            </a>
+          </p>
         </CardContent>
       </Card>
     </main>
