@@ -17,20 +17,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          console.log("[auth] missing credentials");
-          return null;
-        }
+        if (!credentials?.email || !credentials?.password) return null;
         const email = toEmail(String(credentials.email));
         const password = String(credentials.password);
-        console.log("[auth] authorize", email);
 
         const user = await prisma.user.findUnique({ where: { email } });
-        console.log("[auth] user found", !!user);
         if (!user || !user.password) return null;
 
         const ok = await bcrypt.compare(password, user.password);
-        console.log("[auth] password ok", ok);
         if (!ok) return null;
 
         return {
