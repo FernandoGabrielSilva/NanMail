@@ -51,6 +51,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const isLoggedIn = !!auth?.user;
       const isPublic =
         nextUrl.pathname.startsWith("/login") ||
+        nextUrl.pathname.startsWith("/register") ||
         nextUrl.pathname.startsWith("/api") ||
         nextUrl.pathname === "/";
       if (isPublic) return true;
