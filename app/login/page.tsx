@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { toEmail, MAIL_DOMAIN } from "@/lib/mail-domain";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     const res = await signIn("credentials", {
-      email,
+      email: toEmail(email),
       password,
       redirect: false,
     });
@@ -42,15 +43,18 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Email or username</Label>
               <Input
                 id="email"
-                type="email"
+                type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                autoComplete="email"
+                autoComplete="username"
               />
+              <p className="text-xs text-muted-foreground">
+                You can sign in with your full email or just your username (e.g. you@{MAIL_DOMAIN}).
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>

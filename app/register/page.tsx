@@ -7,11 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { MAIL_DOMAIN } from "@/lib/mail-domain";
 
 export default function RegisterPage() {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -22,14 +23,14 @@ export default function RegisterPage() {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, username, password }),
       });
       const data = await res.json();
       if (!res.ok) {
         toast.error(data?.error ?? "Registration failed");
         return;
       }
-      toast.success("Account created. Please sign in.");
+      toast.success(`Account created: ${data.email}. Please sign in.`);
       router.push("/login");
       router.refresh();
     } catch {
@@ -38,6 +39,8 @@ export default function RegisterPage() {
       setLoading(false);
     }
   }
+
+  const preview = username ? `${username.toLowerCase()}@${MAIL_DOMAIN}` : "";
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-muted/30 p-4">
@@ -60,15 +63,20 @@ export default function RegisterPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="username">Username</Label>
               <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 required
-                autoComplete="email"
+                autoComplete="username"
               />
+              {preview && (
+                <p className="text-xs text-muted-foreground">
+                  Your email will be: <span className="font-medium">{preview}</span>
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>

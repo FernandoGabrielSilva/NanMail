@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { toEmail } from "@/lib/mail-domain";
 
 const Schema = z.object({
   name: z.string().min(1).max(80),
-  email: z.string().email(),
+  username: z.string().min(1).max(64).optional(),
+  email: z.string().email().optional(),
   password: z.string().min(8).max(128),
-});
+}).refine((d) => d.username || d.email, { message: "username or email required" });
 
 export async function POST(req: NextRequest) {
   let body: unknown;
@@ -21,16 +23,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Validation failed", issues: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { name, email, password } = parsed.data;
-  const existing = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+  const { name, password } = parsed.data;
+  const email = toEmail(parsed.data.username ?? parsed.data.email!);
+
+  const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
     return NextResponse.json({ error: "Email already registered" }, { status: 409 });
   }
 
   const hashed = await bcrypt.hash(password, 10);
   const user = await prisma.user.create({
-    data: { name, email: email.toLowerCase(), password: hashed },
+    data: { name, email, password: hashed },
   });
 
-  return NextResponse.json({ ok: true, id: user.id });
+  return NextResponse.json({ ok: true, id: user.id, email });
 }
